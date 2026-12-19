@@ -182,7 +182,7 @@ def nls2d_msd(psi, params):
 
     return resid
 
-save_path = "/Users/edwardfinkelstein/RCPDE/EdwardF/imgs/pdfs/NLS_MSD_pdfs/NLS_2D_MSD_pdfs/"
+save_path = "/Users/edwardfinkelstein/SDSU_UCI/RCPDE/EdwardF/imgs/pdfs/NLS_MSD_pdfs/NLS_2D_MSD_pdfs/"
 # Parameters
 params = {
     'nls': {
@@ -517,7 +517,9 @@ def Plot4():
     #SR guess
     it = 0
     err = np.inf
-    u0_ = A * (tanh(dist) * sqrt(sech(sqrt(sech(-(-(dist))))))) * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
+    #u0_ = A * (sin(acos((sech(dist) ** 0.625850140725043)))) * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
+    #u0_ = A * (tanh(dist) * sqrt(sech(sqrt(sech(-(-(dist))))))) * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
+    u0_ = A * ((tanh((dist + (0.5873816864594291 * -(dist)))) * (sech((0.4379193892677552 * (dist + dist))) + 0.997920372752508))) * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
     up = u0_ + pert * (np.random.rand(npts_x, npts_y) - 0.5) * np.exp(-(x_grid**2 + y_grid**2) / 10)
     U = np.hstack([up.real.ravel(), up.imag.ravel()])
     errors = []
@@ -746,7 +748,7 @@ def create_convergence_movie():
 
 #Plot1()
 #Plot2()
-Plot3()
-#Plot4()
+#Plot3()
+Plot4()
 #Plot5()
 #create_convergence_movie()
