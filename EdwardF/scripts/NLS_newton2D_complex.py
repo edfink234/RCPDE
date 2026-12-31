@@ -186,11 +186,11 @@ save_path = "/Users/edwardfinkelstein/SDSU_UCI/RCPDE/EdwardF/imgs/pdfs/NLS_MSD_p
 # Parameters
 params = {
     'nls': {
-        'npts': (101, 101),  # Number of grid points in x and y directions
+        'npts': ((101, 101), (201, 201))[0],  # Number of grid points in x and y directions
         'dx': (10 - (-10)) / 100,  # Mesh size in x direction
         'dy': (10 - (-10)) / 100,  # Mesh size in y direction
         'V': 0,  # Potential
-        'mu': 9,  # Temporal frequency = A^2
+        'mu': [9, 1][1],  # Temporal frequency = A^2
     }
 }
 npts_x, npts_y = params['nls']['npts']
@@ -205,9 +205,11 @@ w = params['nls']['mu']
 A = np.sqrt(w)
 x_0, y_0 = 0.0, 0.0  # Initial guess location
 dist = np.sqrt( ((x_grid-x_0)**2 + (y_grid-y_0)**2) )
-u0 = A * np.tanh(A * dist) * np.exp(1j*np.arctan2(y_grid, x_grid))  # Initial guess
+#u0 = A * np.tanh(A * dist) * np.exp(1j*np.arctan2(y_grid, x_grid))  # Initial guess
 #u0 = A * np.tanh(A * 0.8 * dist) * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
-
+#u0 = A * ((sin((0.32469060938514793 * tanh((0.881205748104822 * dist)))) * (((-0.001467228885334665 * cos(dist)) + 3.1305959287516707) + (-0.2462174206503303 * sqrt(sech(dist)))))) * np.exp(1j*np.arctan2(y_grid, x_grid))  # Initial guess
+#u0 = A * ((((-(dist) + (dist + 1.0049496544284633)) + (sin(dist) + -(sqrt(1.009923807926546)))) * (sech(tanh(sin(dist))) + -1.9999999903389865))) * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
+u0 = A * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
 # Perturbed initial guess
 np.random.seed(0)  # For reproducibility
 pert = 0
@@ -365,7 +367,7 @@ def Plot2():
 
 # Plot 3: Solution evolution vs. number of iterations
 def Plot3():
-    pert = 1.0
+    pert = [0.0, 1.0][0]
     it = 0
     err = np.inf
     np.random.seed(0)
@@ -444,7 +446,8 @@ def Plot3():
 
     fig.suptitle('Solution Evolution $|u|^2$ for $\epsilon = 1$')
     #plt.tight_layout(rect=[0., 0, 1, 1])  # Adjust left and right margins
-
+    plt.show()
+    '''
     plt.savefig(f'{save_path}solution_evolution_2D.svg')
     plt.close()
     system(f"rsvg-convert -f pdf -o {save_path}solution_evolution_2D.pdf {save_path}solution_evolution_2D.svg")
@@ -452,6 +455,7 @@ def Plot3():
     system(f"rm {save_path}solution_evolution_2D.svg")
 
     system(f"ls {save_path}")
+    '''
 
 # Plot 4: Physics guess vs SR guess
 def Plot4():
@@ -518,7 +522,7 @@ def Plot4():
     it = 0
     err = np.inf
     #u0_ = A * (sin(acos((sech(dist) ** 0.625850140725043)))) * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
-    #u0_ = A * (tanh(dist) * sqrt(sech(sqrt(sech(-(-(dist))))))) * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
+    u0_ = A * (tanh(dist) * sqrt(sech(sqrt(sech(-(-(dist))))))) * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
     u0_ = A * ((tanh((dist + (0.5873816864594291 * -(dist)))) * (sech((0.4379193892677552 * (dist + dist))) + 0.997920372752508))) * np.exp(1j*np.arctan2((y_grid-y_0), (x_grid-x_0)))  # Initial guess
     up = u0_ + pert * (np.random.rand(npts_x, npts_y) - 0.5) * np.exp(-(x_grid**2 + y_grid**2) / 10)
     U = np.hstack([up.real.ravel(), up.imag.ravel()])
